@@ -1,0 +1,86 @@
+<UserControl
+  x:Class="Everywhere.Mods.AssistantMode.CapsuleView" xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i18n="clr-namespace:Everywhere.Mods.AssistantMode.I18N"
+  xmlns:local="clr-namespace:Everywhere.Mods.AssistantMode" xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+  xmlns:v="clr-namespace:Everywhere.Views;assembly=Everywhere.Core" x:Name="Self"
+  Width="196" Height="42"
+  x:DataType="local:CapsuleView">
+  <UserControl.Styles>
+    <Style Selector="Button.CapsuleAction">
+      <Setter Property="Height" Value="{x:Static local:AssistantLayout.CircleDiameter}"/>
+      <Setter Property="MinHeight" Value="{x:Static local:AssistantLayout.CircleDiameter}"/>
+      <Setter Property="MinWidth" Value="{x:Static local:AssistantLayout.CircleDiameter}"/>
+      <Setter Property="Padding" Value="10,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="CornerRadius" Value="{DynamicResource FullCornerRadius}"/>
+      <Setter Property="Focusable" Value="False"/>
+    </Style>
+  </UserControl.Styles>
+
+  <!--  Clicking anywhere on the capsule body outside the action buttons restores the assistant.  -->
+  <shadui:SmoothBorder
+    x:Name="Body" Padding="{x:Static local:AssistantLayout.CapsulePadding}"
+    Background="{DynamicResource PopupBackgroundColor}"
+    BorderBrush="{DynamicResource BorderColor}"
+    BorderThickness="1"
+    BoxShadow="{DynamicResource PopupShadow}"
+    CornerRadius="21">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{x:Static local:AssistantLayout.CapsuleGap}">
+      <Panel
+        Width="{x:Static local:AssistantLayout.CircleDiameter}" Height="{x:Static local:AssistantLayout.CircleDiameter}"
+        x:Name="AvatarSlot">
+        <v:Evy
+          Width="{x:Static local:AssistantLayout.AvatarSize}" Height="{x:Static local:AssistantLayout.AvatarSize}"
+          HorizontalAlignment="Center" VerticalAlignment="Center"
+          IsThinking="{Binding #Self.IsThinking}"/>
+        <Border
+          Width="10" Height="10"
+          HorizontalAlignment="Right" VerticalAlignment="Top"
+          Background="{DynamicResource PrimaryColor}"
+          BorderBrush="{DynamicResource PopupBackgroundColor}"
+          BorderThickness="2"
+          CornerRadius="{DynamicResource FullCornerRadius}"
+          IsVisible="{Binding #Self.HasUnread}"/>
+      </Panel>
+
+      <Button
+        x:Name="DoneButton" Classes="Primary CapsuleAction"
+        Content="{I18N {x:Static i18n:LocaleKey.Assistant_Capsule_Done}}"
+        Grid.Column="2"
+        IsVisible="{Binding #Self.IsPicking}"/>
+
+      <Button
+        x:Name="CloseButton" Classes="Secondary CapsuleAction"
+        Width="{x:Static local:AssistantLayout.CircleDiameter}" Padding="0"
+        Grid.Column="2"
+        IsVisible="{Binding !#Self.IsPicking}"
+        AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_Capsule_Close_ToolTip}}"
+        ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_Capsule_Close_ToolTip}}">
+        <TablerIcon
+          HorizontalAlignment="Center" VerticalAlignment="Center"
+          Kind="X"
+          Size="18"/>
+      </Button>
+
+      <Button
+        x:Name="AddContextButton" Grid.Column="1" Classes="Ghost CapsuleAction"
+        Width="{x:Static local:AssistantLayout.CircleDiameter}" Padding="0" HorizontalAlignment="Center"
+        AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_AddContext_ToolTip}}"
+        ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_AddContext_ToolTip}}">
+        <TablerIcon Kind="ScanEye" Size="16"/>
+      </Button>
+      <StackPanel
+        x:Name="PickerStatus" Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+        <TextBlock
+          FontWeight="SemiBold"
+          Text="{Binding #Self.StatusKey^}"
+          TextTrimming="CharacterEllipsis"/>
+        <TextBlock
+          Classes="Muted Caption"
+          IsVisible="{Binding #Self.Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+          Text="{Binding #Self.Detail}"
+          TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+    </Grid>
+  </shadui:SmoothBorder>
+</UserControl>

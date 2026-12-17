@@ -1,0 +1,391 @@
+<v:VisualElementOverlayWindow
+  x:Class="Everywhere.Mods.AssistantMode.AnswerWindow" xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i18n="clr-namespace:Everywhere.Mods.AssistantMode.I18N"
+  xmlns:local="clr-namespace:Everywhere.Mods.AssistantMode" xmlns:se="clr-namespace:Everywhere.StrategyEngine;assembly=Everywhere.Core"
+  xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI" xmlns:v="clr-namespace:Everywhere.Views;assembly=Everywhere.Core"
+  xmlns:vm="clr-namespace:Everywhere.ViewModels;assembly=Everywhere.Core"
+  x:Name="Self" x:DataType="vm:ChatWindowViewModel">
+  <v:VisualElementOverlayWindow.Styles>
+    <!--  Header and composer buttons are 40 DIP for comfortable pointer and touch targeting.  -->
+    <Style Selector=":is(Button).Touch">
+      <Setter Property="Width" Value="40"/>
+      <Setter Property="Height" Value="40"/>
+      <Setter Property="MinWidth" Value="40"/>
+      <Setter Property="MinHeight" Value="40"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="CornerRadius" Value="{DynamicResource FullCornerRadius}"/>
+      <Setter Property="Focusable" Value="False"/>
+    </Style>
+    <Style Selector=":is(Button).Touch TablerIcon">
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Size" Value="{DynamicResource FontSizeL}"/>
+    </Style>
+
+    <Style Selector="ToggleButton#PinButton TablerIcon">
+      <Setter Property="Kind" Value="PinnedOff"/>
+    </Style>
+    <Style Selector="ToggleButton#PinButton:checked TablerIcon">
+      <Setter Property="Kind" Value="Pin"/>
+      <Setter Property="IsFilled" Value="True"/>
+      <Setter Property="RenderTransform" Value="rotate(45deg)"/>
+    </Style>
+
+    <Style Selector="Button.MenuRow">
+      <Setter Property="Height" Value="44"/>
+      <Setter Property="MinWidth" Value="220"/>
+      <Setter Property="Padding" Value="12,0"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="CornerRadius" Value="{DynamicResource LgCornerRadius}"/>
+      <Setter Property="Focusable" Value="False"/>
+    </Style>
+    <!-- Concentric with the flyout's 16 DIP corners across the 1 DIP stroke and 4 DIP padding. -->
+    <Style Selector="Button.MenuRow#NewChatButton">
+      <Setter Property="CornerRadius" Value="11,11,8,8"/>
+    </Style>
+    <Style Selector="Button.MenuRow#CloseButton">
+      <Setter Property="CornerRadius" Value="8,8,11,11"/>
+    </Style>
+    <Style Selector="Button.MenuRow TablerIcon">
+      <Setter Property="Size" Value="{DynamicResource FontSizeL}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style Selector="FlyoutPresenter">
+      <Setter Property="CornerRadius" Value="{DynamicResource 2XlCornerRadius}"/>
+      <Setter Property="Padding" Value="4"/>
+    </Style>
+  </v:VisualElementOverlayWindow.Styles>
+
+  <shadui:SmoothBorder
+    x:Name="PanelBorder"
+    Background="{DynamicResource PopupBackgroundColor}"
+    BorderBrush="{DynamicResource BorderColor}"
+    BorderThickness="1" ClipToBounds="True"
+    CornerRadius="24">
+    <Panel>
+      <DockPanel x:Name="ContentPanel">
+        <!--  Header: drag handle for re-docking plus pin, expand, and overflow menu controls.  -->
+        <Panel
+          x:Name="Header" Height="56"
+          Background="Transparent" DockPanel.Dock="Top">
+          <Border
+            Width="36" Height="4"
+            Margin="0,6,0,0" HorizontalAlignment="Center"
+            VerticalAlignment="Top"
+            Background="{DynamicResource BorderColor}"
+            CornerRadius="2" IsHitTestVisible="False"/>
+
+          <DockPanel
+            Margin="10,4,6,0" HorizontalSpacing="6">
+            <v:Evy
+              Width="{x:Static local:AssistantLayout.AvatarSize}" Height="{x:Static local:AssistantLayout.AvatarSize}"
+              VerticalAlignment="Center" DockPanel.Dock="Left"
+              IsThinking="{Binding IsBusy}"/>
+
+            <StackPanel
+              VerticalAlignment="Center" DockPanel.Dock="Right"
+              Orientation="Horizontal" Spacing="0">
+              <ToggleButton
+                x:Name="PinButton" Classes="Ghost Touch"
+                IsChecked="{Binding #Self.IsPinned, Mode=TwoWay}"
+                AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_Pin_ToolTip}}"
+                ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_Pin_ToolTip}}">
+                <TablerIcon/>
+              </ToggleButton>
+
+              <Button
+                x:Name="ExpandButton" Classes="Ghost Touch" Focusable="True"
+                AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_Expand_ToolTip}}"
+                ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_Expand_ToolTip}}">
+                <TablerIcon Kind="ArrowsMaximize"/>
+              </Button>
+
+              <Button
+                x:Name="MoreButton" Classes="Ghost Touch"
+                AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_More_ToolTip}}"
+                ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_More_ToolTip}}">
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedRight">
+                    <ScrollViewer
+                      x:Name="MenuScroll" HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto">
+                      <StackPanel Spacing="2">
+                        <Button
+                          x:Name="NewChatButton" Classes="Ghost MenuRow"
+                          Command="{Binding ChatContextManager.CreateNewCommand}">
+                          <StackPanel
+                            Orientation="Horizontal" Spacing="12">
+                            <TablerIcon Kind="Plus"/>
+                            <TextBlock
+                              VerticalAlignment="Center"
+                              Text="{I18N {x:Static i18n:LocaleKey.Assistant_Menu_NewChat}}"/>
+                          </StackPanel>
+                        </Button>
+
+                        <Button
+                          x:Name="TemporaryChatButton" Classes="Ghost MenuRow"
+                          Command="{Binding SetTemporaryChatCommand}">
+                          <StackPanel
+                            Orientation="Horizontal" Spacing="12">
+                            <TablerIcon
+                              IsFilled="{Binding ChatContextManager.Current.Data.Metadata.IsTemporary, FallbackValue=False}"
+                              Kind="Ghost"/>
+                            <TextBlock
+                              VerticalAlignment="Center"
+                              Text="{I18N {x:Static i18n:LocaleKey.Assistant_Menu_TemporaryChat}}"/>
+                          </StackPanel>
+                        </Button>
+
+                        <Button
+                          x:Name="AttachFileButton" Classes="Ghost MenuRow"
+                          Command="{Binding AddFileCommand}">
+                          <StackPanel
+                            Orientation="Horizontal" Spacing="12">
+                            <TablerIcon Kind="Paperclip"/>
+                            <TextBlock
+                              VerticalAlignment="Center"
+                              Text="{I18N {x:Static LocaleKey.ChatWindow_AddAttachmentMenuItems_AttachFile}}"/>
+                          </StackPanel>
+                        </Button>
+
+                        <Button
+                          x:Name="PasteButton" Classes="Ghost MenuRow"
+                          Command="{Binding AddClipboardCommand}">
+                          <StackPanel
+                            Orientation="Horizontal" Spacing="12">
+                            <TablerIcon Kind="ClipboardText"/>
+                            <TextBlock
+                              VerticalAlignment="Center"
+                              Text="{I18N {x:Static LocaleKey.ChatWindow_AddAttachmentMenuItems_PasteFromClipboard}}"/>
+                          </StackPanel>
+                        </Button>
+
+                        <Separator Margin="8,2"/>
+
+                        <!--  The host's own selectors, so model, reasoning and tool approval choices stay identical.  -->
+                        <DockPanel
+                          Height="44" Margin="6,0"
+                          HorizontalSpacing="4" LastChildFill="False">
+                          <v:ChatCustomAssistantSelector
+                            DockPanel.Dock="Left"
+                            ItemsSource="{Binding Settings.Model.CustomAssistants}"
+                            SelectedItem="{Binding Settings.Model.SelectedCustomAssistant, Mode=TwoWay}"/>
+                          <v:ToolApprovalSelector
+                            Classes="Ghost" DockPanel.Dock="Left"
+                            EffectiveItem="{Binding EffectiveApprovalOption}"
+                            IsEnabled="{Binding !SelectApprovalModeCommand.IsRunning}"
+                            IsVisible="{Binding Settings.Model.SelectedCustomAssistant?.Configuration.SupportsToolCall, TargetNullValue={x:False}}"
+                            ItemsSource="{Binding ApprovalModeOptions}"
+                            SelectItemCommand="{Binding SelectApprovalModeCommand}"
+                            SelectedItem="{Binding SelectedApprovalOption, Mode=OneWay}"/>
+                        </DockPanel>
+
+                        <Separator Margin="8,2"/>
+
+                        <Button
+                          x:Name="HistoryButton" Classes="Ghost MenuRow">
+                          <StackPanel
+                            Orientation="Horizontal" Spacing="12">
+                            <TablerIcon Kind="History"/>
+                            <TextBlock
+                              VerticalAlignment="Center"
+                              Text="{I18N {x:Static i18n:LocaleKey.Assistant_Menu_History}}"/>
+                          </StackPanel>
+                        </Button>
+
+                        <Button
+                          x:Name="CloseButton" Classes="Ghost MenuRow">
+                          <StackPanel
+                            Orientation="Horizontal" Spacing="12">
+                            <TablerIcon Kind="X"/>
+                            <TextBlock
+                              VerticalAlignment="Center"
+                              Text="{I18N {x:Static i18n:LocaleKey.Assistant_Menu_Close}}"/>
+                          </StackPanel>
+                        </Button>
+                      </StackPanel>
+                    </ScrollViewer>
+                  </Flyout>
+                </Button.Flyout>
+                <TablerIcon Kind="Dots"/>
+              </Button>
+            </StackPanel>
+
+            <TextBlock
+              VerticalAlignment="Center" FontWeight="SemiBold"
+              IsHitTestVisible="False"
+              Text="{Binding CurrentTitleKey^}"
+              TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+        </Panel>
+
+        <!-- An outstanding interaction owns the space below the header, including the composer slot. -->
+        <ScrollViewer
+          x:Name="ComposerScroll" DockPanel.Dock="Bottom"
+          HorizontalScrollBarVisibility="Disabled"
+          IsVisible="{Binding #RequestHost.Content, Converter={x:Static ObjectConverters.IsNull}}"
+          VerticalScrollBarVisibility="Auto">
+          <StackPanel>
+            <shadui:SmoothBorder
+              Margin="6,2" Padding="8,6"
+              Background="{DynamicResource WarningColor20}"
+              CornerRadius="{DynamicResource XlCornerRadius}"
+              IsVisible="{Binding IsFullAccessApprovalWarningVisible}">
+              <DockPanel HorizontalSpacing="8">
+                <Button
+                  Classes="Ghost Compact" DockPanel.Dock="Right"
+                  Command="{Binding DismissFullAccessWarningCommand}"
+                  Content="{I18N {x:Static LocaleKey.ToolApproval_Dismiss}}"/>
+                <TextBlock
+                  Classes="Caption" VerticalAlignment="Center"
+                  Text="{I18N {x:Static LocaleKey.ToolApproval_FullAccessWarning}}"
+                  TextWrapping="Wrap"/>
+              </DockPanel>
+            </shadui:SmoothBorder>
+
+            <shadui:SmoothBorder
+              Margin="6,2" Padding="8,6"
+              Background="{DynamicResource LightCardBackgroundColor}"
+              CornerRadius="{DynamicResource XlCornerRadius}"
+              IsVisible="{Binding IsApprovalModeChangePending}">
+              <DockPanel HorizontalSpacing="8">
+                <Button
+                  Classes="Ghost Compact" DockPanel.Dock="Right"
+                  Command="{Binding SwitchApprovalModeNowCommand}"
+                  Content="{I18N {x:Static LocaleKey.ToolApproval_SwitchNow}}"/>
+                <TextBlock
+                  Classes="Caption" VerticalAlignment="Center"
+                  Text="{Binding PendingApprovalMessageKey^}"
+                  TextWrapping="Wrap"/>
+              </DockPanel>
+            </shadui:SmoothBorder>
+
+            <shadui:SmoothBorder
+              Margin="8,0,8,8" Background="{DynamicResource LightCardBackgroundColor}"
+              CornerRadius="18">
+              <v:ChatInputArea
+                x:Name="InputArea" Padding="10,10,10,0"
+                AlternateCommand="{Binding SendMessageOppositeModeCommand}"
+                ChatAttachmentItemsSource="{Binding ChatAttachments}"
+                Command="{Binding SendMessageCommand}"
+                LeadingContent="{Binding SelectedStrategy, Mode=TwoWay}"
+                MaxLength="{x:Static vm:ChatWindowViewModel.ChatInputAreaTextMaxLength}"
+                PlaceholderText="{Binding ChatInputAreaWatermarkKey^}"
+                RemoveAttachmentCommand="{Binding RemoveAttachmentCommand}"
+                SendKeyMode="{Binding Settings.ChatWindow.SendKeyMode}"
+                Text="{Binding ChatInputAreaText, Mode=TwoWay}">
+                <v:ChatInputArea.ToolBarContent>
+                  <Button
+                    x:Name="AddContextButton" Classes="Ghost Touch"
+                    HorizontalAlignment="Left"
+                    AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_AddContext_ToolTip}}"
+                    ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_AddContext_ToolTip}}">
+                    <TablerIcon Kind="ScanEye"/>
+                  </Button>
+                </v:ChatInputArea.ToolBarContent>
+
+                <v:ChatInputArea.TrailingContent>
+                  <StackPanel
+                    VerticalAlignment="Center" Orientation="Horizontal"
+                    Spacing="2">
+                    <local:StrategyButton
+                      x:Name="Strategies"
+                      Command="{Binding SelectStrategyCommand}"
+                      Strategies="{Binding StrategiesSnapshot}"/>
+
+                    <Panel>
+                      <Button
+                        Classes="Primary Touch"
+                        Command="{Binding PrimaryComposerActionCommand}"
+                        IsEnabled="{Binding IsPrimaryButtonEnabled}"
+                        IsVisible="{Binding !IsBusy}"
+                        AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_Send_ToolTip}}"
+                        ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_Send_ToolTip}}">
+                        <TablerIcon
+                          Margin="-1,0,0,-1"
+                          Foreground="{DynamicResource PrimaryForegroundColor}"
+                          Kind="Send"
+                          Size="{DynamicResource FontSizeM}"/>
+                      </Button>
+                      <Button
+                        Classes="Primary Touch"
+                        Command="{Binding CancelCommand}"
+                        IsVisible="{Binding IsBusy}"
+                        AutomationProperties.Name="{I18N {x:Static LocaleKey.ChatInputArea_CancelButton_ToolTip}}"
+                        ToolTip.Tip="{I18N {x:Static LocaleKey.ChatInputArea_CancelButton_ToolTip}}">
+                        <Border
+                          Width="{DynamicResource FontSizeS}"
+                          Height="{DynamicResource FontSizeS}"
+                          Background="{DynamicResource PrimaryForegroundColor}"
+                          CornerRadius="1"/>
+                      </Button>
+                    </Panel>
+                  </StackPanel>
+                </v:ChatInputArea.TrailingContent>
+
+                <v:ChatInputArea.LeadingContentTemplate>
+                  <DataTemplate x:DataType="se:Strategy">
+                    <shadui:Badge Background="{DynamicResource PrimaryColor}">
+                      <StackPanel
+                        Orientation="Horizontal" Spacing="4">
+                        <v:IconPresenter
+                          VerticalAlignment="Center"
+                          Background="{x:Null}"
+                          Foreground="{DynamicResource BadgeForegroundColor}"
+                          Icon="{Binding Icon}"
+                          IconSize="{DynamicResource FontSizeM}"/>
+                        <TextBlock
+                          Text="{Binding NameKey^}"
+                          TextWrapping="Wrap"/>
+                      </StackPanel>
+                    </shadui:Badge>
+                  </DataTemplate>
+                </v:ChatInputArea.LeadingContentTemplate>
+              </v:ChatInputArea>
+            </shadui:SmoothBorder>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Panel>
+          <ScrollViewer
+            x:Name="MessagesScrollViewer" HorizontalContentAlignment="Stretch"
+            HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <v:ChatMessageItemsControl
+              x:Name="ChatMessages" Margin="8,0,8,8"
+              ChatContext="{Binding ChatContextManager.Current}"
+              ChatContextManager="{Binding ChatContextManager}"
+              ContinueMessageNodeCommand="{Binding ContinueMessageNodeCommand}"
+              CopyMessageNodeCommand="{Binding CopyMessageNodeCommand}"
+              EditMessageNodeCommand="{Binding EditMessageNodeCommand}"
+              EditingMessageNode="{Binding EditingMessageNode, Mode=TwoWay}"
+              IsReadonly="{Binding ChatContextManager.Current.Data.Metadata.IsArchived}"
+              IsStreamingScrollAnimationEnabled="True"
+              RetryMessageNodeCommand="{Binding RetryMessageNodeCommand}"
+              ShowStatistics="False"
+              TextSearch="{Binding TextSearch}"/>
+          </ScrollViewer>
+          <ScrollViewer
+            x:Name="RequestScroll" Margin="8,0,8,8" VerticalAlignment="Bottom"
+            Background="{DynamicResource PopupBackgroundColor}"
+            HorizontalScrollBarVisibility="Disabled"
+            IsVisible="{Binding #RequestHost.Content, Converter={x:Static ObjectConverters.IsNotNull}}"
+            VerticalScrollBarVisibility="Auto">
+            <v:ChatPluginUserInterfaceHost
+              x:Name="RequestHost"
+              Theme="{DynamicResource {x:Type v:ChatPluginUserInterfaceHost}}"
+              ItemsSource="{Binding ChatContextManager.Current.UserInterfaceBroker.ChatPluginUserInterfaceItems}"/>
+          </ScrollViewer>
+        </Panel>
+      </DockPanel>
+      <shadui:DialogHost
+        x:Name="Dialogs" Padding="10"
+        BackgroundRoot="{Binding #ContentPanel}"/>
+      <shadui:ToastHost
+        x:Name="Toasts" Margin="8,52,8,8"
+        ToastMinWidth="200" ToastMaxWidth="400"/>
+    </Panel>
+  </shadui:SmoothBorder>
+</v:VisualElementOverlayWindow>

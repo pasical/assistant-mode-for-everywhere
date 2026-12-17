@@ -1,0 +1,263 @@
+<v:VisualElementOverlayWindow
+  x:Class="Everywhere.Mods.AssistantMode.AskOverlay" xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i18n="clr-namespace:Everywhere.Mods.AssistantMode.I18N"
+  xmlns:local="clr-namespace:Everywhere.Mods.AssistantMode" xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+  xmlns:v="clr-namespace:Everywhere.Views;assembly=Everywhere.Core" xmlns:vm="clr-namespace:Everywhere.ViewModels;assembly=Everywhere.Core"
+  x:Name="Self" x:DataType="local:AskSession">
+  <v:VisualElementOverlayWindow.Styles>
+    <!-- Each target owns a single stationary callout. Only the bubble takes input, leaving the subject free for lassoing. -->
+    <Style Selector="Panel.SubjectPoint">
+      <Setter Property="Opacity" Value="0"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition
+            Easing="CubicEaseOut" Property="Opacity"
+            Duration="0:0:0.16"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Panel.SubjectPoint.Shown">
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="Panel.SubjectPoint.Acquiring">
+      <Setter Property="Opacity" Value="0.65"/>
+    </Style>
+    <Style Selector="shadui|SmoothBorder.Bubble">
+      <Setter Property="Background" Value="{DynamicResource PopupBackgroundColor}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryColor}"/>
+    </Style>
+    <Style Selector="Panel.SubjectPoint:pointerover shadui|SmoothBorder.Bubble">
+      <Setter Property="BorderBrush" Value="{DynamicResource ForegroundColor}"/>
+    </Style>
+    <Style Selector="Panel.SubjectPoint.Selected shadui|SmoothBorder.Bubble">
+      <Setter Property="Background" Value="{DynamicResource PrimaryColor}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryColor}"/>
+    </Style>
+    <Style Selector="Panel.SubjectPoint TablerIcon">
+      <Setter Property="Foreground" Value="{DynamicResource ForegroundColor}"/>
+    </Style>
+    <Style Selector="Panel.SubjectPoint.Selected TablerIcon">
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryForegroundColor}"/>
+    </Style>
+
+    <!-- The selected area's outline flashes only once. -->
+    <Style Selector="Border.SubjectFlash">
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryColor}"/>
+      <Setter Property="BorderThickness" Value="2.5"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Background" Value="{DynamicResource PrimaryColor10}"/>
+      <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+
+    <!--  Match the compact input's round buttons; touch targets keep at least the theme's button height.  -->
+    <Style Selector="Button.Round">
+      <Setter Property="Width" Value="{DynamicResource FontSize3Xl}"/>
+      <Setter Property="Height" Value="{DynamicResource FontSize3Xl}"/>
+      <Setter Property="MinWidth" Value="{DynamicResource FontSize3Xl}"/>
+      <Setter Property="MinHeight" Value="{DynamicResource FontSize3Xl}"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="CornerRadius" Value="{DynamicResource FullCornerRadius}"/>
+      <Setter Property="Focusable" Value="False"/>
+    </Style>
+
+    <!--  The card and the capsule leave the screen while a lasso is drawn and return afterwards.  -->
+    <Style Selector=":is(Control).Dockable">
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition
+            Easing="CubicEaseOut" Property="Opacity"
+            Duration="0:0:0.2"/>
+          <TransformOperationsTransition
+            Easing="CubicEaseOut"
+            Property="RenderTransform" Duration="0:0:0.34"/>
+        </Transitions>
+      </Setter>
+    </Style>
+  </v:VisualElementOverlayWindow.Styles>
+
+  <Panel x:Name="RootPanel">
+    <local:EdgeGlow
+      x:Name="Glow" Color="{DynamicResource PrimaryColor}"
+      Opacity="0">
+      <local:EdgeGlow.Transitions>
+        <Transitions>
+          <DoubleTransition
+            Easing="CubicEaseOut" Property="Opacity"
+            Duration="0:0:0.3"/>
+        </Transitions>
+      </local:EdgeGlow.Transitions>
+    </local:EdgeGlow>
+
+    <!--  Empty space: a tap dismisses, a drag circles a region.  -->
+    <local:LassoCanvas
+      x:Name="Lasso" StrokeColor="{DynamicResource PrimaryColor}"/>
+
+    <ItemsControl
+      x:Name="SubjectMarkersControl"
+      ContainerPrepared="HandleSubjectMarkerContainerPrepared"
+      ItemsSource="{Binding SubjectMarkers}">
+      <ItemsControl.Styles>
+        <Style Selector="ContentPresenter">
+          <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+          <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+        </Style>
+      </ItemsControl.Styles>
+      <ItemsControl.Transitions>
+        <Transitions>
+          <DoubleTransition
+            Easing="CubicEaseOut" Property="Opacity"
+            Duration="0:0:0.2"/>
+        </Transitions>
+      </ItemsControl.Transitions>
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate>
+          <Canvas/>
+        </ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="local:SubjectMarker">
+          <Panel
+            Classes="SubjectPoint"
+            Classes.Acquiring="{Binding IsAcquiring}"
+            AutomationProperties.Name="{Binding LabelKey^}"
+            Classes.Selected="{Binding IsSelected}"
+            Cursor="Hand" Tapped="HandleSubjectMarkerTapped">
+            <shadui:SmoothBorder
+              x:Name="Bubble" Classes="Bubble"
+              Margin="0,0,0,7"
+              BorderThickness="1.5"
+              BoxShadow="{DynamicResource PopupShadow}"
+              CornerRadius="{DynamicResource 2XlCornerRadius}">
+              <TablerIcon
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Kind="{Binding Icon}" Size="18"/>
+            </shadui:SmoothBorder>
+            <Border
+              Width="12" Height="12" Margin="0,0,0,2"
+              HorizontalAlignment="Center" VerticalAlignment="Bottom"
+              Background="{Binding #Bubble.Background}"
+              BorderBrush="{Binding #Bubble.BorderBrush}"
+              BorderThickness="0,0,1.5,1.5" CornerRadius="0,0,2,0"
+              RenderTransform="rotate(45deg)"/>
+          </Panel>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <!--
+      The card is the answer window's footprint: it starts as the compact input and, once the message is sent,
+      morphs into the answer window at the same place. The window places it from code.
+    -->
+    <shadui:SmoothBorder
+      x:Name="Card" Classes="Dockable"
+      Padding="{x:Static local:AssistantLayout.CardPadding}" HorizontalAlignment="Left"
+      Background="{DynamicResource PopupBackgroundColor}"
+      BorderBrush="{DynamicResource BorderColor}"
+      BorderThickness="1"
+      BoxShadow="{DynamicResource PopupShadow}"
+      CornerRadius="24">
+      <DockPanel VerticalSpacing="2">
+        <ScrollViewer
+          x:Name="SelectionRow" Margin="-5,0,0,0" DockPanel.Dock="Top"
+          HorizontalScrollBarVisibility="Auto" IsVisible="False"
+          VerticalScrollBarVisibility="Disabled"/>
+        <ScrollViewer
+          x:Name="AttachmentChips" MaxHeight="56"
+          Margin="0,4,0,0" DockPanel.Dock="Top"
+          HorizontalScrollBarVisibility="Disabled"
+          IsVisible="{Binding !!Chat.ChatAttachments.Count}"
+          VerticalScrollBarVisibility="Auto">
+          <v:ChatAttachmentItemsControl
+            x:Name="AttachmentItems"
+            ItemsSource="{Binding Chat.ChatAttachments}"
+            RemoveCommand="{Binding Chat.RemoveAttachmentCommand}">
+            <v:ChatAttachmentItemsControl.Resources>
+              <ResourceDictionary>
+                <ResourceDictionary.ThemeDictionaries>
+                  <ResourceDictionary x:Key="Dark">
+                    <Color x:Key="CardBackgroundColor">#20FFFFFF</Color>
+                  </ResourceDictionary>
+                  <ResourceDictionary x:Key="Light">
+                    <Color x:Key="CardBackgroundColor">#19000000</Color>
+                  </ResourceDictionary>
+                </ResourceDictionary.ThemeDictionaries>
+              </ResourceDictionary>
+            </v:ChatAttachmentItemsControl.Resources>
+          </v:ChatAttachmentItemsControl>
+        </ScrollViewer>
+
+        <v:ChatInputArea
+          x:Name="InputArea" Classes="Compact"
+          Command="{Binding SubmitCommand}"
+          LeadingContent="{Binding Chat.SelectedStrategy, Mode=TwoWay}"
+          MaxLength="{x:Static vm:ChatWindowViewModel.ChatInputAreaTextMaxLength}"
+          PlaceholderText="{Binding Chat.ChatInputAreaWatermarkKey^}"
+          SendKeyMode="{Binding Chat.Settings.ChatWindow.SendKeyMode}"
+          Text="{Binding Chat.ChatInputAreaText, Mode=TwoWay}">
+          <v:ChatInputArea.ToolBarContent>
+            <v:Evy
+              Width="{x:Static local:AssistantLayout.AvatarSize}" Height="{x:Static local:AssistantLayout.AvatarSize}"
+              VerticalAlignment="Center">
+              <v:Evy.IsThinking>
+                <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                  <Binding Path="IsBusy"/>
+                  <Binding Path="Chat.IsBusy"/>
+                </MultiBinding>
+              </v:Evy.IsThinking>
+            </v:Evy>
+          </v:ChatInputArea.ToolBarContent>
+
+          <v:ChatInputArea.TrailingContent>
+            <StackPanel
+              VerticalAlignment="Center" Orientation="Horizontal"
+              Spacing="2">
+              <Button
+                x:Name="ContextButton" Classes="Ghost Round"
+                AutomationProperties.Name="{Binding #ContextToolTipText.Text}"
+                Command="{Binding ToggleScreenContextCommand}">
+                <ToolTip.Tip>
+                  <TextBlock x:Name="ContextToolTipText"/>
+                </ToolTip.Tip>
+                <TablerIcon
+                  x:Name="ContextIcon"
+                  Foreground="{DynamicResource ForegroundColor}"
+                  Kind="Eye"
+                  Size="{DynamicResource FontSizeL}"/>
+              </Button>
+
+              <local:StrategyButton
+                x:Name="Strategies"
+                Command="{Binding RunStrategyCommand}"
+                Strategies="{Binding Chat.StrategiesSnapshot}"/>
+
+              <Button
+                Classes="Primary Round"
+                Command="{Binding SubmitCommand}"
+                CommandParameter="{Binding Chat.ChatInputAreaText}"
+                AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_Send_ToolTip}}"
+                ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_Send_ToolTip}}">
+                <TablerIcon
+                  Margin="-1,0,0,-1"
+                  Foreground="{DynamicResource PrimaryForegroundColor}"
+                  Kind="Send"
+                  Size="{DynamicResource FontSizeM}"/>
+              </Button>
+            </StackPanel>
+          </v:ChatInputArea.TrailingContent>
+        </v:ChatInputArea>
+      </DockPanel>
+    </shadui:SmoothBorder>
+
+    <!--  While more context is picked for a conversation, the assistant waits here as a capsule.  -->
+    <local:CapsuleView
+      x:Name="Capsule" Classes="Dockable"
+      HorizontalAlignment="Left" VerticalAlignment="Top"
+      IsPicking="True" IsVisible="False"/>
+
+    <!--  Thumbnails of picked items fly from the screen into the input or the capsule.  -->
+    <Canvas
+      x:Name="FlightLayer" IsHitTestVisible="False"/>
+
+  </Panel>
+</v:VisualElementOverlayWindow>

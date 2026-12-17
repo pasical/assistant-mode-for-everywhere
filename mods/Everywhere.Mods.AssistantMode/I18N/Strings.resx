@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Assistant_Shortcut_Header" xml:space="preserve">
+    <value>Assistant shortcut</value>
+  </data>
+  <data name="Assistant_Shortcut_Description" xml:space="preserve">
+    <value>Toggle Assistant Mode</value>
+  </data>
+  <data name="Assistant_Placement_Header" xml:space="preserve">
+    <value>Dock position</value>
+  </data>
+  <data name="Assistant_Placement_Description" xml:space="preserve">
+    <value>Default screen edge</value>
+  </data>
+  <data name="Assistant_Placement_BottomRight" xml:space="preserve">
+    <value>Bottom right</value>
+  </data>
+  <data name="Assistant_Placement_BottomCenter" xml:space="preserve">
+    <value>Bottom center</value>
+  </data>
+  <data name="Assistant_Placement_BottomLeft" xml:space="preserve">
+    <value>Bottom left</value>
+  </data>
+  <data name="Assistant_Placement_TopLeft" xml:space="preserve">
+    <value>Top left</value>
+  </data>
+  <data name="Assistant_Placement_TopCenter" xml:space="preserve">
+    <value>Top center</value>
+  </data>
+  <data name="Assistant_Placement_TopRight" xml:space="preserve">
+    <value>Top right</value>
+  </data>
+  <data name="Assistant_CollapseOnFocusLoss_Header" xml:space="preserve">
+    <value>Collapse into capsule</value>
+  </data>
+  <data name="Assistant_CollapseOnFocusLoss_Description" xml:space="preserve">
+    <value>Collapse unpinned windows on focus loss</value>
+  </data>
+  <data name="Assistant_Send_ToolTip" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="Assistant_Strategies_ToolTip" xml:space="preserve">
+    <value>Quick actions</value>
+  </data>
+  <data name="Assistant_Context_FullScreen_ToolTip" xml:space="preserve">
+    <value>Remove screen</value>
+  </data>
+  <data name="Assistant_Context_Selection_ToolTip" xml:space="preserve">
+    <value>Use full screen</value>
+  </data>
+  <data name="Assistant_Context_Unavailable_ToolTip" xml:space="preserve">
+    <value>Screen capture unavailable</value>
+  </data>
+  <data name="Assistant_Context_None_ToolTip" xml:space="preserve">
+    <value>Attach screen</value>
+  </data>
+  <data name="Assistant_Ask_Hint" xml:space="preserve">
+    <value>Pick or circle</value>
+  </data>
+  <data name="Assistant_AddContext_ToolTip" xml:space="preserve">
+    <value>Add from screen</value>
+  </data>
+  <data name="Assistant_Pin_ToolTip" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="Assistant_Expand_ToolTip" xml:space="preserve">
+    <value>Full chat</value>
+  </data>
+  <data name="Assistant_Shrink_ToolTip" xml:space="preserve">
+    <value>Assistant window</value>
+  </data>
+  <data name="Assistant_More_ToolTip" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="Assistant_Menu_NewChat" xml:space="preserve">
+    <value>New chat</value>
+  </data>
+  <data name="Assistant_Menu_TemporaryChat" xml:space="preserve">
+    <value>Temporary chat</value>
+  </data>
+  <data name="Assistant_Menu_History" xml:space="preserve">
+    <value>Chat history</value>
+  </data>
+  <data name="Assistant_Menu_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Assistant_Capsule_Answering" xml:space="preserve">
+    <value>Answering…</value>
+  </data>
+  <data name="Assistant_Capsule_Answered" xml:space="preserve">
+    <value>Answer ready</value>
+  </data>
+  <data name="Assistant_Capsule_Adding" xml:space="preserve">
+    <value>Pick from screen</value>
+  </data>
+  <data name="Assistant_Capsule_Done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="Assistant_Capsule_Close_ToolTip" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Assistant_Lasso_FileName" xml:space="preserve">
+    <value>Circled area</value>
+  </data>
+  <data name="Assistant_Screen_FileName" xml:space="preserve">
+    <value>Screen</value>
+  </data>
+  <data name="Assistant_Marker_Window" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="Assistant_Marker_Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Assistant_Marker_Table" xml:space="preserve">
+    <value>Table</value>
+  </data>
+  <data name="Assistant_Marker_Document" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="Assistant_TakeOverSelection_Header" xml:space="preserve">
+    <value>Take over text selection</value>
+  </data>
+  <data name="Assistant_TakeOverSelection_Description" xml:space="preserve">
+    <value>Show selection tools on shortcut</value>
+  </data>
+</root>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <data name="Assistant_Shortcut_Header" xml:space="preserve">
+    <value>助手快捷键</value>
+  </data>
+  <data name="Assistant_Shortcut_Description" xml:space="preserve">
+    <value>唤出或关闭助手</value>
+  </data>
+  <data name="Assistant_Placement_Header" xml:space="preserve">
+    <value>停靠位置</value>
+  </data>
+  <data name="Assistant_Placement_Description" xml:space="preserve">
+    <value>默认停靠边缘</value>
+  </data>
+  <data name="Assistant_Placement_BottomRight" xml:space="preserve">
+    <value>右下角</value>
+  </data>
+  <data name="Assistant_Placement_BottomCenter" xml:space="preserve">
+    <value>底部居中</value>
+  </data>
+  <data name="Assistant_Placement_BottomLeft" xml:space="preserve">
+    <value>左下角</value>
+  </data>
+  <data name="Assistant_Placement_TopLeft" xml:space="preserve">
+    <value>左上角</value>
+  </data>
+  <data name="Assistant_Placement_TopCenter" xml:space="preserve">
+    <value>顶部居中</value>
+  </data>
+  <data name="Assistant_Placement_TopRight" xml:space="preserve">
+    <value>右上角</value>
+  </data>
+  <data name="Assistant_CollapseOnFocusLoss_Header" xml:space="preserve">
+    <value>失焦收起为胶囊</value>
+  </data>
+  <data name="Assistant_CollapseOnFocusLoss_Description" xml:space="preserve">
+    <value>切走时收起未固定窗口</value>
+  </data>
+  <data name="Assistant_Send_ToolTip" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="Assistant_Strategies_ToolTip" xml:space="preserve">
+    <value>快捷指令</value>
+  </data>
+  <data name="Assistant_Context_FullScreen_ToolTip" xml:space="preserve">
+    <value>移除屏幕</value>
+  </data>
+  <data name="Assistant_Context_Selection_ToolTip" xml:space="preserve">
+    <value>切回全屏</value>
+  </data>
+  <data name="Assistant_Context_Unavailable_ToolTip" xml:space="preserve">
+    <value>无法截取屏幕</value>
+  </data>
+  <data name="Assistant_Context_None_ToolTip" xml:space="preserve">
+    <value>附带屏幕</value>
+  </data>
+  <data name="Assistant_Ask_Hint" xml:space="preserve">
+    <value>点选或圈选屏幕</value>
+  </data>
+  <data name="Assistant_AddContext_ToolTip" xml:space="preserve">
+    <value>从屏幕添加</value>
+  </data>
+  <data name="Assistant_Pin_ToolTip" xml:space="preserve">
+    <value>固定</value>
+  </data>
+  <data name="Assistant_Expand_ToolTip" xml:space="preserve">
+    <value>展开聊天窗</value>
+  </data>
+  <data name="Assistant_Shrink_ToolTip" xml:space="preserve">
+    <value>助手窗口</value>
+  </data>
+  <data name="Assistant_More_ToolTip" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="Assistant_Menu_NewChat" xml:space="preserve">
+    <value>新聊天</value>
+  </data>
+  <data name="Assistant_Menu_TemporaryChat" xml:space="preserve">
+    <value>临时聊天</value>
+  </data>
+  <data name="Assistant_Menu_History" xml:space="preserve">
+    <value>聊天记录</value>
+  </data>
+  <data name="Assistant_Menu_Close" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Assistant_Capsule_Answering" xml:space="preserve">
+    <value>正在回答…</value>
+  </data>
+  <data name="Assistant_Capsule_Answered" xml:space="preserve">
+    <value>已回答</value>
+  </data>
+  <data name="Assistant_Capsule_Adding" xml:space="preserve">
+    <value>从屏幕选取</value>
+  </data>
+  <data name="Assistant_Capsule_Done" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="Assistant_Capsule_Close_ToolTip" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="Assistant_Lasso_FileName" xml:space="preserve">
+    <value>圈选区域</value>
+  </data>
+  <data name="Assistant_Screen_FileName" xml:space="preserve">
+    <value>全屏画面</value>
+  </data>
+  <data name="Assistant_Marker_Window" xml:space="preserve">
+    <value>窗口</value>
+  </data>
+  <data name="Assistant_Marker_Image" xml:space="preserve">
+    <value>图片</value>
+  </data>
+  <data name="Assistant_Marker_Table" xml:space="preserve">
+    <value>表格</value>
+  </data>
+  <data name="Assistant_Marker_Document" xml:space="preserve">
+    <value>文档</value>
+  </data>
+  <data name="Assistant_TakeOverSelection_Header" xml:space="preserve">
+    <value>接管划词</value>
+  </data>
+  <data name="Assistant_TakeOverSelection_Description" xml:space="preserve">
+    <value>划词后按快捷键显示工具</value>
+  </data>
+</root>

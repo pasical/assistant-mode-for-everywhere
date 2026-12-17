@@ -1,0 +1,74 @@
+<UserControl
+  x:Class="Everywhere.Mods.AssistantMode.StrategyButton" xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:i18n="clr-namespace:Everywhere.Mods.AssistantMode.I18N"
+  xmlns:local="clr-namespace:Everywhere.Mods.AssistantMode" xmlns:se="clr-namespace:Everywhere.StrategyEngine;assembly=Everywhere.Core"
+  xmlns:v="clr-namespace:Everywhere.Views;assembly=Everywhere.Core" x:Name="Self"
+  x:DataType="local:StrategyButton">
+  <UserControl.Styles>
+    <Style Selector="FlyoutPresenter">
+      <Setter Property="CornerRadius" Value="{DynamicResource 2XlCornerRadius}"/>
+    </Style>
+  </UserControl.Styles>
+
+  <!--  Lists the strategies of the current chat. Choosing one invokes the command with it.  -->
+  <Button
+    x:Name="PART_Button" Classes="Ghost"
+    Width="{DynamicResource FontSize3Xl}"
+    Height="{DynamicResource FontSize3Xl}"
+    MinWidth="{DynamicResource FontSize3Xl}"
+    MinHeight="{DynamicResource FontSize3Xl}"
+    Padding="0" VerticalAlignment="Center"
+    CornerRadius="{DynamicResource FullCornerRadius}"
+    Focusable="False"
+    AutomationProperties.Name="{I18N {x:Static i18n:LocaleKey.Assistant_Strategies_ToolTip}}"
+    ToolTip.Tip="{I18N {x:Static i18n:LocaleKey.Assistant_Strategies_ToolTip}}">
+    <Button.Flyout>
+      <Flyout Placement="TopEdgeAlignedRight">
+        <ScrollViewer
+          MaxHeight="360"
+          HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding #Self.Strategies}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="4"/>
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="se:Strategy">
+                <Button
+                  Classes="Ghost" Width="280"
+                  Padding="10" HorizontalContentAlignment="Stretch"
+                  Click="HandleStrategyClick"
+                  CornerRadius="{DynamicResource XlCornerRadius}"
+                  Focusable="False">
+                  <DockPanel HorizontalSpacing="12">
+                    <v:IconPresenter
+                      VerticalAlignment="Center" DockPanel.Dock="Left"
+                      Background="{DynamicResource PrimaryColor25}"
+                      Foreground="{DynamicResource PrimaryColor}"
+                      Icon="{Binding Icon, Mode=OneTime}"
+                      IconSize="{DynamicResource FontSizeM}"
+                      Size="{DynamicResource FontSizeXl}"/>
+                    <StackPanel Spacing="2">
+                      <TextBlock
+                        Text="{Binding NameKey^}"
+                        TextTrimming="CharacterEllipsis"/>
+                      <TextBlock
+                        Classes="Muted Caption" MaxLines="2"
+                        Text="{Binding DescriptionKey^}"
+                        TextTrimming="CharacterEllipsis" TextWrapping="Wrap"/>
+                    </StackPanel>
+                  </DockPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Flyout>
+    </Button.Flyout>
+    <TablerIcon
+      Foreground="{DynamicResource ForegroundColor}"
+      Kind="Bolt"
+      Size="{DynamicResource FontSizeL}"/>
+  </Button>
+</UserControl>
