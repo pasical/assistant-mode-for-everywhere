@@ -1,6 +1,6 @@
 # Assistant Mode
 
-[Download 1.0.14](https://github.com/pasical/assistant-mode/releases/tag/v1.0.14) · [中文说明](mods/Everywhere.Mods.AssistantMode/README.zh-Hans.md) · [User guide](mods/Everywhere.Mods.AssistantMode/README.md)
+[Download 1.0.14](https://github.com/pasical/assistant-mode-for-everywhere/releases/tag/v1.0.14) · [中文说明](mods/Everywhere.Mods.AssistantMode/README.zh-Hans.md) · [User guide](mods/Everywhere.Mods.AssistantMode/README.md)
 
 Assistant Mode is an independent community mod for [Everywhere](https://github.com/Sylinko/Everywhere). Pick a window, circle part of the screen, or ask about selected text. Read the reply in a compact panel and continue the same conversation in the full chat window.
 
